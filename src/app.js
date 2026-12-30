@@ -5,6 +5,7 @@ import { requestLogger } from './middleware/requestLogger.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 import { createBooksRouter } from './routes/booksRoutes.js'
 import { createIssuesRouter } from './routes/issuesRoutes.js'
+import { getApiExplorerHtml } from './views/apiExplorer.js'
 
 export function createApp(store = libraryStore) {
   const app = express()
@@ -13,8 +14,11 @@ export function createApp(store = libraryStore) {
   app.use(express.json())
   app.use(requestLogger)
 
-  app.get('/', (_req, res) => {
-    res.status(200).json({
+  app.get('/', (req, res) => {
+    if (req.accepts(['html', 'json']) === 'html') {
+      return res.status(200).type('html').send(getApiExplorerHtml())
+    }
+    return res.status(200).json({
       name: 'College Library REST API',
       version: '1.0.0',
       endpoints: {
