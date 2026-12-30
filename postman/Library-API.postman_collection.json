@@ -1,0 +1,137 @@
+{
+  "info": {
+    "name": "College Library REST API",
+    "description": "Postman collection for managing college library books, issues, returns, search, pagination, and stats.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "bookId",
+      "value": "bk-101"
+    },
+    {
+      "key": "issueId",
+      "value": "iss-201"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health & Stats",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        },
+        {
+          "name": "Library Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/stats"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "List Books (Search & Pagination)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/books?search=Code&page=1&limit=5&sort=title"
+          }
+        },
+        {
+          "name": "Get Book by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/books/{{bookId}}"
+          }
+        },
+        {
+          "name": "Create Book",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"The Pragmatic Programmer\",\n  \"author\": \"Andrew Hunt\",\n  \"isbn\": \"9780135957059\",\n  \"category\": \"Software Engineering\",\n  \"publishedYear\": 2019,\n  \"totalCopies\": 4\n}"
+            },
+            "url": "{{baseUrl}}/api/books"
+          }
+        },
+        {
+          "name": "Update Book (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"totalCopies\": 6\n}"
+            },
+            "url": "{{baseUrl}}/api/books/{{bookId}}"
+          }
+        },
+        {
+          "name": "Delete Book",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/books/{{bookId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Issues",
+      "item": [
+        {
+          "name": "List Issues (Filter & Pagination)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/issues?status=issued&page=1&limit=10"
+          }
+        },
+        {
+          "name": "Get Issue by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/issues/{{issueId}}"
+          }
+        },
+        {
+          "name": "Issue a Book",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": \"bk-103\",\n  \"studentName\": \"Riya Sen\",\n  \"studentId\": \"CS2024-042\",\n  \"dueDate\": \"2027-01-15\"\n}"
+            },
+            "url": "{{baseUrl}}/api/issues"
+          }
+        },
+        {
+          "name": "Return Issued Book",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/issues/{{issueId}}/return"
+          }
+        },
+        {
+          "name": "Delete Issue",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/issues/{{issueId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
