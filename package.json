@@ -1,0 +1,25 @@
+{
+  "name": "library-rest-api",
+  "version": "1.0.0",
+  "description": "REST API for a college library managing books and issues with Express, validation, pagination, and search",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "express",
+    "rest-api",
+    "library",
+    "crud",
+    "pagination"
+  ],
+  "author": "Ritujeet Saha",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  }
+}
