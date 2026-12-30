@@ -5,6 +5,7 @@ import { requestLogger } from './middleware/requestLogger.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 import { createBooksRouter } from './routes/booksRoutes.js'
 import { createIssuesRouter } from './routes/issuesRoutes.js'
+import { createIssuesController } from './controllers/issuesController.js'
 import { getApiExplorerHtml } from './views/apiExplorer.js'
 
 export function createApp(store = libraryStore) {
@@ -64,6 +65,9 @@ export function createApp(store = libraryStore) {
 
   app.use('/api/books', createBooksRouter(store))
   app.use('/api/issues', createIssuesRouter(store))
+
+  const issuesController = createIssuesController(store)
+  app.get('/api/students/:studentId/issues', issuesController.getStudentIssues)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

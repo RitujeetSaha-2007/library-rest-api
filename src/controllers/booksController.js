@@ -200,9 +200,34 @@ export function createBooksController(store) {
     })
   }
 
+  function getBookHistory(req, res) {
+    const db = store.load()
+    const book = db.books.find((item) => item.id === req.params.id)
+    if (!book) {
+      return res.status(404).json({
+        error: 'Not Found',
+        message: `Book with id "${req.params.id}" was not found`,
+      })
+    }
+
+    const history = db.issues
+      .filter((issue) => issue.bookId === book.id)
+      .sort((a, b) => b.issuedAt.localeCompare(a.issuedAt))
+
+    return res.status(200).json({
+      data: {
+        book,
+        totalIssues: history.length,
+        activeIssues: history.filter((i) => i.status === 'issued').length,
+        history,
+      },
+    })
+  }
+
   return {
     listBooks,
     getBookById,
+    getBookHistory,
     createBook,
     updateBook,
     deleteBook,

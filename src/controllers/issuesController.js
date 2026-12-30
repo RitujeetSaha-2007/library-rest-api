@@ -3,16 +3,27 @@ import {
   validateIssuePayload,
 } from '../utils/validators.js'
 
-function isOverdue(issue) {
-  if (issue.status !== 'issued') return false
-  const today = new Date().toISOString().slice(0, 10)
-  return issue.dueDate < today
+const DAILY_FINE_INR = 10
+const MAX_ACTIVE_ISSUES_PER_STUDENT = 3
+
+function getDaysOverdue(issue) {
+  const referenceDate =
+    issue.status === 'returned' && issue.returnedAt
+      ? issue.returnedAt.slice(0, 10)
+      : new Date().toISOString().slice(0, 10)
+
+  if (referenceDate <= issue.dueDate) return 0
+  const diffMs = Date.parse(referenceDate) - Date.parse(issue.dueDate)
+  return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)))
 }
 
 function enrichIssue(issue) {
+  const daysOverdue = getDaysOverdue(issue)
   return {
     ...issue,
-    overdue: isOverdue(issue),
+    overdue: issue.status === 'issued' && daysOverdue > 0,
+    daysOverdue,
+    fineAmount: daysOverdue * DAILY_FINE_INR,
   }
 }
 
@@ -105,6 +116,17 @@ export function createIssuesController(store) {
       })
     }
 
+    const activeForStudent = db.issues.filter(
+      (item) =>
+        item.studentId === data.studentId && item.status === 'issued',
+    ).length
+    if (activeForStudent >= MAX_ACTIVE_ISSUES_PER_STUDENT) {
+      return res.status(409).json({
+        error: 'Conflict',
+        message: `Student "${data.studentId}" has reached the maximum limit of ${MAX_ACTIVE_ISSUES_PER_STUDENT} active borrowed books`,
+      })
+    }
+
     book.availableCopies -= 1
 
     const newIssue = {
@@ -187,11 +209,36 @@ export function createIssuesController(store) {
     })
   }
 
+  function getStudentIssues(req, res) {
+    const db = store.load()
+    const studentId = String(req.params.studentId || '').trim().toUpperCase()
+    const studentIssues = db.issues
+      .filter((item) => item.studentId.toUpperCase() === studentId)
+      .map(enrichIssue)
+      .sort((a, b) => b.issuedAt.localeCompare(a.issuedAt))
+
+    const activeCount = studentIssues.filter((i) => i.status === 'issued').length
+    const totalPendingFine = studentIssues
+      .filter((i) => i.status === 'issued')
+      .reduce((sum, i) => sum + i.fineAmount, 0)
+
+    return res.status(200).json({
+      data: {
+        studentId,
+        activeCount,
+        remainingQuota: Math.max(0, MAX_ACTIVE_ISSUES_PER_STUDENT - activeCount),
+        totalPendingFine,
+        issues: studentIssues,
+      },
+    })
+  }
+
   return {
     listIssues,
     getIssueById,
     createIssue,
     returnIssue,
     deleteIssue,
+    getStudentIssues,
   }
 }

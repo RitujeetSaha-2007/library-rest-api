@@ -6,6 +6,7 @@ export function createBooksRouter(store) {
   const controller = createBooksController(store)
 
   router.get('/', controller.listBooks)
+  router.get('/:id/history', controller.getBookHistory)
   router.get('/:id', controller.getBookById)
   router.post('/', controller.createBook)
   router.put('/:id', controller.updateBook)
