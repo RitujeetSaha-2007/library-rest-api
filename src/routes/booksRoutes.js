@@ -1,0 +1,16 @@
+import { Router } from 'express'
+import { createBooksController } from '../controllers/booksController.js'
+
+export function createBooksRouter(store) {
+  const router = Router()
+  const controller = createBooksController(store)
+
+  router.get('/', controller.listBooks)
+  router.get('/:id', controller.getBookById)
+  router.post('/', controller.createBook)
+  router.put('/:id', controller.updateBook)
+  router.patch('/:id', controller.updateBook)
+  router.delete('/:id', controller.deleteBook)
+
+  return router
+}
