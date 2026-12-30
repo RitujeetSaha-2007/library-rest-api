@@ -139,4 +139,39 @@ describe('College Library REST API', () => {
     const res = await fetch(`${baseUrl}/api/unknown-route`)
     assert.equal(res.status, 404)
   })
+
+  it('GET /api/books/:id/history and /api/students/:studentId/issues return borrowing records and fines', async () => {
+    const historyRes = await fetch(`${baseUrl}/api/books/bk-102/history`)
+    assert.equal(historyRes.status, 200)
+    const historyBody = await historyRes.json()
+    assert.equal(historyBody.data.book.id, 'bk-102')
+    assert.ok(historyBody.data.totalIssues >= 1)
+
+    const studentRes = await fetch(`${baseUrl}/api/students/CS2024-027/issues`)
+    assert.equal(studentRes.status, 200)
+    const studentBody = await studentRes.json()
+    assert.equal(studentBody.data.studentId, 'CS2024-027')
+    assert.equal(studentBody.data.activeCount, 1)
+    assert.equal(studentBody.data.remainingQuota, 2)
+    assert.ok(studentBody.data.totalPendingFine > 0)
+  })
+
+  it('Enforces max 3 active borrowed books per student with 409 Conflict', async () => {
+    const student = { studentName: 'Limit Tester', studentId: 'CS2024-LIMIT' }
+    for (const bookId of ['bk-101', 'bk-103', 'bk-105']) {
+      const r = await fetch(`${baseUrl}/api/issues`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...student, bookId }),
+      })
+      assert.equal(r.status, 201)
+    }
+
+    const fourth = await fetch(`${baseUrl}/api/issues`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...student, bookId: 'bk-106' }),
+    })
+    assert.equal(fourth.status, 409)
+  })
 })

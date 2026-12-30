@@ -2,12 +2,15 @@
 
 An Express.js REST API built for a college library to manage **books** and **book issues/returns**, featuring strict input validation, proper HTTP status codes, search & pagination, library statistics, automated tests, and a ready-to-import Postman collection.
 
+- **Live API & Interactive Console (Vercel):** https://library-rest-api.vercel.app
 - **Repository:** https://github.com/RitujeetSaha-2007/library-rest-api
 
 ## Features
 
 - **Books CRUD (`/api/books`):** Create, read, update (`PUT` & `PATCH`), and delete books with ISBN uniqueness checks and copy-count safety.
-- **Issues & Returns (`/api/issues`):** Issue books to students (atomically decrementing `availableCopies`), mark books returned (`PATCH /api/issues/:id/return`), track overdue status, and delete issue records.
+- **Issues & Returns (`/api/issues`):** Issue books to students (atomically decrementing `availableCopies`), enforce a max-3 active books per student quota (`409 Conflict`), mark books returned (`PATCH /api/issues/:id/return`), calculate overdue fines (`₹10/day`), and delete issue records.
+- **Book History & Student Quota:** `GET /api/books/:id/history` and `GET /api/students/:studentId/issues` for borrowing audits.
+- **Interactive Developer Console (`/`):** Built-in Swagger-style REST console at the root URL supporting `GET`, `POST`, `PATCH`, `DELETE`, live latency, and one-click `Copy cURL`.
 - **Search & Pagination (Stretch Goal):** Filter books by `search` (title, author, ISBN, category), `category`, `available`, and `sort`, with `page` and `limit` pagination metadata.
 - **Input Validation & Status Codes:** Validates payloads and returns `200`, `201`, `400`, `404`, and `409` with clear JSON error messages.
 - **Library Stats (`/api/stats`):** Real-time counts of titles, total/available copies, active issues, and overdue issues.
