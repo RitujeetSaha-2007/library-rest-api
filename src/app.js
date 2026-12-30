@@ -1,0 +1,70 @@
+import express from 'express'
+import cors from 'cors'
+import { libraryStore } from './store/libraryStore.js'
+import { requestLogger } from './middleware/requestLogger.js'
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
+import { createBooksRouter } from './routes/booksRoutes.js'
+import { createIssuesRouter } from './routes/issuesRoutes.js'
+
+export function createApp(store = libraryStore) {
+  const app = express()
+
+  app.use(cors())
+  app.use(express.json())
+  app.use(requestLogger)
+
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      name: 'College Library REST API',
+      version: '1.0.0',
+      endpoints: {
+        health: '/api/health',
+        stats: '/api/stats',
+        books: '/api/books',
+        issues: '/api/issues',
+      },
+    })
+  })
+
+  app.get('/api/health', (_req, res) => {
+    res.status(200).json({
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      uptimeSeconds: Math.round(process.uptime()),
+    })
+  })
+
+  app.get('/api/stats', (_req, res) => {
+    const db = store.load()
+    const today = new Date().toISOString().slice(0, 10)
+    const totalCopies = db.books.reduce((sum, b) => sum + b.totalCopies, 0)
+    const availableCopies = db.books.reduce(
+      (sum, b) => sum + b.availableCopies,
+      0,
+    )
+    const activeIssues = db.issues.filter((i) => i.status === 'issued')
+    const overdueIssues = activeIssues.filter((i) => i.dueDate < today)
+
+    res.status(200).json({
+      data: {
+        totalTitles: db.books.length,
+        totalCopies,
+        availableCopies,
+        issuedCopies: totalCopies - availableCopies,
+        activeIssuesCount: activeIssues.length,
+        overdueIssuesCount: overdueIssues.length,
+        returnedIssuesCount: db.issues.length - activeIssues.length,
+      },
+    })
+  })
+
+  app.use('/api/books', createBooksRouter(store))
+  app.use('/api/issues', createIssuesRouter(store))
+
+  app.use(notFoundHandler)
+  app.use(errorHandler)
+
+  return app
+}
+
+export default createApp()
