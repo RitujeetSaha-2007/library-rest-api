@@ -601,9 +601,21 @@ export function getApiExplorerHtml() {
       const ENDPOINTS = [
         { group: 'System', method: 'GET', path: '/api/health', desc: 'Service health check' },
         { group: 'System', method: 'GET', path: '/api/stats', desc: 'Library inventory & issue stats' },
+        { group: 'System', method: 'GET', path: '/api/stats/categories', desc: 'Category breakdown & utilization' },
         { group: 'Books', method: 'GET', path: '/api/books?page=1&limit=10', desc: 'List, search & paginate books', queryHelper: true },
         { group: 'Books', method: 'GET', path: '/api/books/bk-101', desc: 'Get book by ID' },
         { group: 'Books', method: 'GET', path: '/api/books/bk-101/history', desc: 'Book borrowing history' },
+        { group: 'Books', method: 'GET', path: '/api/books/bk-101/reservations', desc: 'Book hold/reservation queue' },
+        {
+          group: 'Books',
+          method: 'POST',
+          path: '/api/books/bk-101/reserve',
+          desc: 'Reserve a book (201 Created)',
+          body: {
+            studentName: 'Kabir Mehta',
+            studentId: 'CS2024-088'
+          }
+        },
         {
           group: 'Books',
           method: 'POST',

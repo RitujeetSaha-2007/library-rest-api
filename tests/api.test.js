@@ -174,4 +174,40 @@ describe('College Library REST API', () => {
     })
     assert.equal(fourth.status, 409)
   })
+
+  it('GET /api/stats/categories returns category utilization breakdown', async () => {
+    const res = await fetch(`${baseUrl}/api/stats/categories`)
+    assert.equal(res.status, 200)
+    const body = await res.json()
+    assert.ok(Array.isArray(body.data))
+    assert.ok(body.data.length >= 4)
+    assert.ok(typeof body.data[0].utilizationPercent === 'number')
+  })
+
+  it('POST /api/books/:id/reserve creates a hold and blocks duplicate reservations', async () => {
+    const reserveRes = await fetch(`${baseUrl}/api/books/bk-101/reserve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        studentName: 'Kabir Mehta',
+        studentId: 'CS2024-088',
+      }),
+    })
+    assert.equal(reserveRes.status, 201)
+
+    const dupRes = await fetch(`${baseUrl}/api/books/bk-101/reserve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        studentName: 'Kabir Mehta',
+        studentId: 'CS2024-088',
+      }),
+    })
+    assert.equal(dupRes.status, 409)
+
+    const listRes = await fetch(`${baseUrl}/api/books/bk-101/reservations`)
+    assert.equal(listRes.status, 200)
+    const listBody = await listRes.json()
+    assert.equal(listBody.data.queueLength, 1)
+  })
 })
