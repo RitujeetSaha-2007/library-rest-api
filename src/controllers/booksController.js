@@ -224,10 +224,94 @@ export function createBooksController(store) {
     })
   }
 
+  function listBookReservations(req, res) {
+    const db = store.load()
+    const book = db.books.find((item) => item.id === req.params.id)
+    if (!book) {
+      return res.status(404).json({
+        error: 'Not Found',
+        message: `Book with id "${req.params.id}" was not found`,
+      })
+    }
+
+    const reservations = Array.isArray(db.reservations)
+      ? db.reservations.filter((r) => r.bookId === book.id)
+      : []
+
+    return res.status(200).json({
+      data: {
+        bookId: book.id,
+        bookTitle: book.title,
+        queueLength: reservations.length,
+        reservations,
+      },
+    })
+  }
+
+  function reserveBook(req, res) {
+    const { studentName, studentId } = req.body || {}
+    const errors = []
+    if (typeof studentName !== 'string' || studentName.trim().length < 2) {
+      errors.push('studentName must be at least 2 characters')
+    }
+    if (typeof studentId !== 'string' || studentId.trim().length < 3) {
+      errors.push('studentId must be at least 3 characters')
+    }
+    if (errors.length > 0) {
+      return res.status(400).json({
+        error: 'Validation Error',
+        details: errors,
+      })
+    }
+
+    const db = store.load()
+    const book = db.books.find((item) => item.id === req.params.id)
+    if (!book) {
+      return res.status(404).json({
+        error: 'Not Found',
+        message: `Book with id "${req.params.id}" was not found`,
+      })
+    }
+
+    if (!Array.isArray(db.reservations)) {
+      db.reservations = []
+    }
+
+    const normalizedStudentId = studentId.trim().toUpperCase()
+    const alreadyReserved = db.reservations.some(
+      (r) => r.bookId === book.id && r.studentId === normalizedStudentId,
+    )
+    if (alreadyReserved) {
+      return res.status(409).json({
+        error: 'Conflict',
+        message: `Student "${normalizedStudentId}" already has an active reservation for "${book.title}"`,
+      })
+    }
+
+    const reservation = {
+      id: `res-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      bookId: book.id,
+      bookTitle: book.title,
+      studentName: studentName.trim(),
+      studentId: normalizedStudentId,
+      reservedAt: new Date().toISOString(),
+    }
+
+    db.reservations.push(reservation)
+    store.save(db)
+
+    return res.status(201).json({
+      message: 'Book reserved successfully',
+      data: reservation,
+    })
+  }
+
   return {
     listBooks,
     getBookById,
     getBookHistory,
+    listBookReservations,
+    reserveBook,
     createBook,
     updateBook,
     deleteBook,

@@ -63,6 +63,35 @@ export function createApp(store = libraryStore) {
     })
   })
 
+  app.get('/api/stats/categories', (_req, res) => {
+    const db = store.load()
+    const map = new Map()
+
+    for (const book of db.books) {
+      const current = map.get(book.category) || {
+        category: book.category,
+        titlesCount: 0,
+        totalCopies: 0,
+        availableCopies: 0,
+      }
+      current.titlesCount += 1
+      current.totalCopies += book.totalCopies
+      current.availableCopies += book.availableCopies
+      map.set(book.category, current)
+    }
+
+    const categories = Array.from(map.values()).map((entry) => {
+      const issued = entry.totalCopies - entry.availableCopies
+      const utilizationPercent =
+        entry.totalCopies > 0
+          ? Math.round((issued / entry.totalCopies) * 100)
+          : 0
+      return { ...entry, utilizationPercent }
+    })
+
+    res.status(200).json({ data: categories })
+  })
+
   app.use('/api/books', createBooksRouter(store))
   app.use('/api/issues', createIssuesRouter(store))
 
