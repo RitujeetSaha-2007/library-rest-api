@@ -306,12 +306,39 @@ export function createBooksController(store) {
     })
   }
 
+  function cancelReservation(req, res) {
+    const db = store.load()
+    if (!Array.isArray(db.reservations)) {
+      db.reservations = []
+    }
+
+    const index = db.reservations.findIndex(
+      (r) =>
+        r.bookId === req.params.id && r.id === req.params.reservationId,
+    )
+    if (index === -1) {
+      return res.status(404).json({
+        error: 'Not Found',
+        message: 'Reservation not found for this book',
+      })
+    }
+
+    const [removed] = db.reservations.splice(index, 1)
+    store.save(db)
+
+    return res.status(200).json({
+      message: 'Reservation cancelled successfully',
+      data: removed,
+    })
+  }
+
   return {
     listBooks,
     getBookById,
     getBookHistory,
     listBookReservations,
     reserveBook,
+    cancelReservation,
     createBook,
     updateBook,
     deleteBook,

@@ -9,6 +9,7 @@ export function createBooksRouter(store) {
   router.get('/:id/history', controller.getBookHistory)
   router.get('/:id/reservations', controller.listBookReservations)
   router.post('/:id/reserve', controller.reserveBook)
+  router.delete('/:id/reservations/:reservationId', controller.cancelReservation)
   router.get('/:id', controller.getBookById)
   router.post('/', controller.createBook)
   router.put('/:id', controller.updateBook)

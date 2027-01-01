@@ -233,11 +233,48 @@ export function createIssuesController(store) {
     })
   }
 
+  function renewIssue(req, res) {
+    const db = store.load()
+    const issue = db.issues.find((item) => item.id === req.params.id)
+    if (!issue) {
+      return res.status(404).json({
+        error: 'Not Found',
+        message: `Issue with id "${req.params.id}" was not found`,
+      })
+    }
+
+    if (issue.status === 'returned') {
+      return res.status(409).json({
+        error: 'Conflict',
+        message: 'Cannot renew a book that has already been returned',
+      })
+    }
+
+    const enriched = enrichIssue(issue)
+    if (enriched.overdue) {
+      return res.status(409).json({
+        error: 'Conflict',
+        message: 'Cannot renew an overdue book; please return and pay fine first',
+      })
+    }
+
+    const nextDue = new Date(Date.parse(issue.dueDate) + 7 * 86400000)
+    issue.dueDate = nextDue.toISOString().slice(0, 10)
+    issue.renewedCount = (issue.renewedCount || 0) + 1
+    store.save(db)
+
+    return res.status(200).json({
+      message: 'Due date extended by 7 days',
+      data: enrichIssue(issue),
+    })
+  }
+
   return {
     listIssues,
     getIssueById,
     createIssue,
     returnIssue,
+    renewIssue,
     deleteIssue,
     getStudentIssues,
   }

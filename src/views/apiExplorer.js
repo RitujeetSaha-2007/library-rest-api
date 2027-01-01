@@ -652,7 +652,8 @@ export function getApiExplorerHtml() {
             dueDate: '2027-01-15'
           }
         },
-        { group: 'Issues & Students', method: 'PATCH', path: '/api/issues/iss-201/return', desc: 'Mark issue as returned' }
+        { group: 'Issues & Students', method: 'PATCH', path: '/api/issues/iss-201/return', desc: 'Mark issue as returned' },
+        { group: 'Issues & Students', method: 'PATCH', path: '/api/issues/iss-201/renew', desc: 'Extend due date by 7 days' }
       ];
 
       let activeIdx = 2;

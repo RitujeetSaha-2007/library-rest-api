@@ -9,6 +9,7 @@ export function createIssuesRouter(store) {
   router.get('/:id', controller.getIssueById)
   router.post('/', controller.createIssue)
   router.patch('/:id/return', controller.returnIssue)
+  router.patch('/:id/renew', controller.renewIssue)
   router.delete('/:id', controller.deleteIssue)
 
   return router

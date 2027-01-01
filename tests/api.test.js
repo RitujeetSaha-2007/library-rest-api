@@ -209,5 +209,21 @@ describe('College Library REST API', () => {
     assert.equal(listRes.status, 200)
     const listBody = await listRes.json()
     assert.equal(listBody.data.queueLength, 1)
+
+    const resId = listBody.data.reservations[0].id
+    const cancelRes = await fetch(
+      `${baseUrl}/api/books/bk-101/reservations/${resId}`,
+      { method: 'DELETE' },
+    )
+    assert.equal(cancelRes.status, 200)
+  })
+
+  it('PATCH /api/issues/:id/renew extends due date by 7 days', async () => {
+    const renewRes = await fetch(`${baseUrl}/api/issues/iss-201/renew`, {
+      method: 'PATCH',
+    })
+    assert.equal(renewRes.status, 200)
+    const body = await renewRes.json()
+    assert.equal(body.data.renewedCount, 1)
   })
 })
